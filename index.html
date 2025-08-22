@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find the Mistake or Guess</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #a8cef3; /* dark blue base */
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+  overflow-x: hidden;
+  }
+
+  /* Container for waves */
+  .waves {
+    position: absolute;
+    /* moves waves to the middle of the page */
+    left: 0;
+    width: 100%;
+    height: 1000px;
+    overflow: hidden;
+    line-height: 0;
+     z-index: -1; /* 👈 pushes it behind all game content */
+  }
+
+  .waves svg {
+    position: relative;
+    display: block;
+    width: 200%; /* makes animation smoother */
+    height: 90%;
+  }
+
+  /* Animation for moving waves */
+  .wave1 use {
+    animation: moveWave 15s linear infinite;
+    fill: rgba(0, 150, 255, 0.6);
+  }
+  .wave2 use {
+    animation: moveWave 11s linear infinite;
+    fill: rgba(0, 100, 200, 0.5);
+  }
+  .wave3 use {
+    animation: moveWave 6s linear infinite;
+    fill: rgba(0, 50, 150, 0.7);
+  }
+
+  @keyframes moveWave {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .page {
+    display: none;
+    margin-top: 50px;
+  }
+  img {
+    max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+ 
+  }
+  .number, .animal {
+    display: inline-block;
+    margin: 15px;
+    font-size: 30px;
+    padding: 10px;
+    border: 2px solid #333;
+    cursor: pointer;
+  }
+  #message {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .question {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 80px;
+  color: #fff;
+  text-shadow: 2px 2px 4px #000;
+}
+
+.options {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.number {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26px;
+  font-weight: bold;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #ff9800, #ff5722);
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.name {
+  width: 200px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 25px;
+  font-weight: bold;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ff9800, #c3f313);
+  color: #110f0f;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.name:hover{
+   transform: scale(1.1);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+.number:hover{
+   transform: scale(1.1);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+ 
+img:hover {
+  transform: scale(1.0);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  
+}
+button:hover{
+  transform: scale(1.1);
+  background: linear-gradient(135deg, #ff5722, #e91e63);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  border-radius: 10px;
+}
+
+/* 🔹 Modal Base */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(3px);
+}
+
+/* 🔹 Modal Content */
+.modal-content {
+  background: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 15px;
+  width: 80%;
+  max-width: 450px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 🔹 Modal Image */
+.modal-content img {
+  width: 100px;
+  height: auto;
+  margin-bottom: 15px;
+  max-width: 40%;
+}
+
+/* 🔹 Modal Text */
+.modal-content p {
+  font-size: 1.2rem;
+  margin: 10px 0 20px;
+  word-wrap: break-word;
+}
+
+/* 🔹 Modal Button */
+.modal-content button {
+  padding: 10px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff5722, #e91e63);
+  color: #fff;
+  transition: 0.3s;
+}
+
+.modal-content button:hover {
+  transform: scale(1.05);
+}
+
+/* 📱 Tablet */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 90%;
+    padding: 15px;
+  }
+  .modal-content img {
+    width: 80px;
+  }
+  .modal-content p {
+    font-size: 1rem;
+  }
+  .modal-content button {
+    font-size: 0.95rem;
+    padding: 8px 14px;
+  }
+}
+
+/* 📱 Mobile */
+@media (max-width: 480px) {
+  .modal-content {
+    width: 95%;
+    margin: 20% auto;
+    padding: 12px;
+  }
+  .modal-content img {
+    width: 65px;
+  }
+  .modal-content p {
+    font-size: 0.9rem;
+  }
+  .modal-content button {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+  }
+}
+
+
+  
+</style>
+</head>
+<body>
+
+<h1>Find the Mistake or Guess</h1>
+<div class="waves">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+    <defs>
+      <path id="wavePath" d="M0,120 C 150,200 350,0 600,120 C 850,240 1050,40 1200,120 V200 H0 V120 Z"></path>
+    </defs>
+    <g class="wave1"><use href="#wavePath"></use></g>
+    <g class="wave2"><use href="#wavePath"></use></g>
+    <g class="wave3"><use href="#wavePath"></use></g>
+  </svg>
+</div>
+
+<div id="game">
+
+  <!-- Page 1 -->
+ <div class="page" id="page1">
+  <p class="question">Find the mistake:</p>
+  <div class="options">
+    <div class="number" onclick="checkMistake(1, this)">1</div>
+    <div class="number" onclick="checkMistake(1, this)">2</div>
+    <div class="number" onclick="checkMistake(1, this)">5</div> <!-- Mistake -->
+    <div class="number" onclick="checkMistake(1, this)">3</div>
+  </div>
+</div>
+
+  <!-- Page 2 -->
+  <div class="page" id="page2">
+   <p class="question">Find the mistake:</p>
+    <div>
+        <figure style="display:inline-block; margin:20px; text-align:center;">
+  <img src="img.jpeg" 
+       alt="CAT" 
+       onclick="checkMistake(2, this)" 
+       style="width:250px; height:250px; cursor:pointer;">
+  <figcaption>CAT</figcaption>
+</figure>
+      <figure style="display:inline-block; margin:20px; text-align:center;">
+  <img src="img1.jpeg" 
+       alt="Dog" 
+       onclick="checkMistake(2, this)" 
+       style="width:250px; height:250px; cursor:pointer;">
+  <figcaption>DOG</figcaption>
+</figure>
+<figure style="display:inline-block; margin:20px; text-align:center;">
+  <img src="img2.jpeg" 
+       alt="Bird" 
+       onclick="checkMistake(2, this)" 
+       style="width:250px; height:250px; cursor:pointer;">
+  <figcaption>BIRD</figcaption>
+</figure>
+<figure style="display:inline-block; margin:20px; text-align:center;">
+  <img src="img3.jpeg" 
+       alt="Fish" 
+       onclick="checkMistake(2, this)" 
+       style="width:250px; height:250px; cursor:pointer;">
+  <figcaption>FISH</figcaption>
+</figure>
+    </div>
+  </div>
+<div class="page" id="page3">
+  <p class="question">Find the <span class="name1" onclick="checkMistake(3, this)">mistaka</span></p>
+  <div class="options">
+    <div class="name" onclick="checkMistake(3, this)">HELLO</div>
+    <div class="name" onclick="checkMistake(3, this)">HAPPY</div>
+    <div class="name" onclick="checkMistake(3, this)">BIRTHDAY</div>
+    <div class="name" onclick="checkMistake(3, this)">MEMORY</div>
+  </div>
+</div>
+<div class="page" id="page4">
+  <p class="question">Which is TORTOISE:</p>
+  
+  <div class="options">
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img10.jpeg"  alt="1."  onclick="checkMistake(4, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>1.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img9.jpeg"   alt="2." onclick="checkMistake(4, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>2.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img8.jpeg"   alt="3." onclick="checkMistake(4, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>3.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img12.jpeg"   alt="4." onclick="checkMistake(4, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>4.</figcaption>
+    </figure>
+  </div>
+</div>
+<div class="page" id="page5">
+  <p class="question">Which is RASPBERRY:</p>
+  
+  <div class="options">
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img15.jpeg"  alt="1."  onclick="checkMistake(5, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>1.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img13.jpeg"   alt="2." onclick="checkMistake(5, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>2.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img16.jpeg"   alt="3." onclick="checkMistake(5, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>3.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="img17.jpeg"   alt="4." onclick="checkMistake(5, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>4.</figcaption>
+    </figure>
+  </div>
+</div>
+<div class="page" id="page6">
+  <p class="question">Can you spot the <br><span class="name2" onclick="checkMistake(6, this)">the mistake </span></p>
+  <div class="options">
+    <div class="name" onclick="checkMistake(6, this)">HELLO</div>
+    <div class="name" onclick="checkMistake(6, this)">HAPPY</div>
+    <div class="name" onclick="checkMistake(6, this)">BIRTHDAY</div>
+    <div class="name" onclick="checkMistake(6, this)">MEMORY</div>
+  </div>
+</div>
+
+<div class="page" id="page7">
+  <p class="question">Which is Financial Calculator:</p>
+  
+  <div class="options">
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cal.jpeg"  alt="1."  onclick="checkMistake(7, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>1.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cal2.jpeg"   alt="2." onclick="checkMistake(7, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>2.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cal1.jpeg"   alt="3." onclick="checkMistake(7, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>3.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cal3.jpeg"   alt="4." onclick="checkMistake(7, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>4.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="page" id="page8">
+  <p class="question">Which is Turboprop plane:</p>
+  
+  <div class="options">
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="plane1.jpeg"  alt="1."  onclick="checkMistake(8, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>1.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="plane2.jpeg"   alt="2." onclick="checkMistake(8, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>2.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="plane4.jpeg"   alt="3." onclick="checkMistake(8, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>3.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="plane3.jpeg"   alt="4." onclick="checkMistake(8, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>4.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="page" id="page9">
+  <p class="question">Which time is wrong?</p>
+  <div class="options">
+    <div class="name"  alt="1." onclick="checkMistake(9, this)">12:00</div>
+    <div class="name"  alt="2." onclick="checkMistake(9, this)">3:30</div>
+    <div class="name"  alt="3." onclick="checkMistake(9, this)">6:45</div>
+    <div class="name"  alt="4." onclick="checkMistake(9, this)">12:60</div> <!-- Mistake -->
+  </div>
+</div>
+<div class="page" id="page10">
+  <p class="question">Which is Alligator:</p>
+  
+  <div class="options">
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cro1.jpeg"  alt="1."  onclick="checkMistake(10, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>1.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cro2.jpeg"   alt="2." onclick="checkMistake(10, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>2.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cro3.jpeg"   alt="3." onclick="checkMistake(10, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>3.</figcaption>
+    </figure>
+    
+    <figure style="display:inline-block; margin:20px; text-align:center;">
+      <img src="cro4.jpeg"   alt="4." onclick="checkMistake(10, this)" style="width:250px; height:250px; cursor:pointer;"><figcaption>4.</figcaption>
+    </figure>
+  </div>
+</div>
+  <!-- Add more pages similarly -->
+
+<div id="message"></div>
+</div>
+</div>
+<!-- Wrong Choice Modal -->
+<div id="wrongModal" style="
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+">
+  <div style="
+      background:rgb(245, 216, 55);
+      padding:30px;
+      border-radius:10px; 
+      text-align:center;
+      position:relative;
+  ">
+    <h2 style="color:red;">Wrong Choice!</h2>
+    <img src="img4.jpeg" alt="Wrong" style="width:200px; height:200px; margin:20px;">
+    <br>
+    <button onclick="tryAgain()" style="
+        padding:10px 20px;
+        font-size:16px;
+        cursor:pointer;
+    ">Play Again</button>
+  </div>
+</div>
+<!-- Correct Choice Modal -->
+<div id="correctModal" style="
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+">
+  <div style="
+      background:rgb(221, 86, 248);
+      padding:30px;
+      border-radius:10px;
+      text-align:center;
+      position:relative;
+  ">
+    <h2 style="color:rgb(0, 20, 129);">Great! You found the mistake!</h2>
+    <p id="reasonText" style="font-size:20px; color:#0e0d0d; margin-top:10px;"></p>
+    <img src="immg7.jpeg" alt="Correct" style="width:200px; height:200px; margin:20px;">
+    <br>
+    <button onclick="nextPage()" style="
+        padding:10px 20px;
+        font-size:16px;
+        cursor:pointer;
+    ">Next</button>
+  </div>
+</div>
+<canvas id="confettiCanvas" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none;"></canvas>
+<audio id="correctSound" src="correct-sound.mp3.mp3"></audio>
+<audio id="wrongSound" src="wrong-sound.mp3.mp3"></audio>
+
+<!-- Background Music -->
+<audio id="bgMusic" src="background-music.mp3" loop></audio>
+
+<!-- Music Toggle Button -->
+<div id="musicToggle" 
+     style="position:fixed; top:15px; right:15px; 
+            font-size:30px; cursor:pointer; 
+            background:#fff; border-radius:50%; 
+            padding:10px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+  🎵
+</div>
+
+
+<script>
+let currentPage = 1;
+const totalPages = 10;
+
+const bgMusic = document.getElementById("bgMusic");
+const musicToggle = document.getElementById("musicToggle");
+let musicPlaying = false; // start OFF until click
+
+// Start music when user first interacts
+document.addEventListener("click", () => {
+  if (!musicPlaying) {
+    bgMusic.play();
+    musicToggle.innerText = "🎵";
+    musicPlaying = true;
+  }
+}, { once: true });
+
+// Toggle button
+musicToggle.addEventListener("click", () => {
+  if (musicPlaying) {
+    bgMusic.pause();
+    musicToggle.innerText = "🔇";
+  } else {
+    bgMusic.play();
+    musicToggle.innerText = "🎵";
+  }
+  musicPlaying = !musicPlaying;
+});
+
+// Helpers for modal pause/resume
+function pauseMusic() {
+  if (musicPlaying) bgMusic.pause();
+}
+function resumeMusic() {
+  if (musicPlaying) bgMusic.play();
+}
+
+
+
+// Show the first page
+document.getElementById(`page${currentPage}`).style.display = 'block';
+
+function checkMistake(page, element) {
+
+  // Define the correct mistake for each page
+  const mistakes = {
+    1: '5', // number mistake
+    2: 'CAT', // image mistake (alt text)
+    3: 'mistaka', // example for future pages
+    4: '3.',
+    5: '2.',
+    6: 'the mistake',
+    7: '2.',
+    8: '4.',
+    9: '12:60',
+    10: '2.',
+    11: '8',
+    12: 'Giraffe',
+    13: '6',
+    14: 'Bear',
+    15: '10'
+  };
+   // Reasons for each page
+  const reasons = {
+    1: "Number 5 is out of sequence; the correct sequence is 1, 2, 3, 4.",
+    2: "Well the image shows its a KITTEN,not a CAT.",
+    3: "The correct spelling is MISTAKE.",
+    4: "Well it is a Tortoise.",
+    5: "Great you find it.",
+    6: "'THE' repeats 2 times.",
+    7: "Good job you are doing great.",
+    8: " it's correct.",
+    9: "Minutes only go up to 59.",
+    10: "You Have Good Knowledge.",
+    11: "Number 8 is wrong here.",
+    12: "Giraffe doesn't match the other animals.",
+    13: "Number 6 is out of sequence.",
+    14: "Bear is incorrect for this page.",
+    15: "Number 10 doesn't belong here."
+  };
+
+  let clickedValue = element.innerText || element.alt;
+
+  if (clickedValue === mistakes[page]) {
+    // Correct → show modal and reason
+    document.getElementById('reasonText').innerText = reasons[page];
+    document.getElementById('correctModal').style.display = 'flex';
+    if (clickedValue === mistakes[page]) {
+  document.getElementById('reasonText').innerText = reasons[page];
+  document.getElementById('correctModal').style.display = 'flex';
+  launchConfetti(); // 🎉 Launch confetti party
+}
+if (clickedValue === mistakes[page]) {
+  document.getElementById('reasonText').innerText = reasons[page];
+  document.getElementById('correctModal').style.display = 'flex';
+  
+  launchConfetti(); // 🎉 Launch confetti party
+
+  // Play correct sound
+  const sound = document.getElementById('correctSound');
+  sound.currentTime = 0; // start from beginning
+  sound.play();
+}
+
+
+
+  } else {
+    // Wrong → show wrong modal
+    document.getElementById('wrongModal').style.display = 'flex';
+  }
+  if (clickedValue !== mistakes[page]) {
+  // Show wrong modal
+  document.getElementById('wrongModal').style.display = 'flex';
+  
+  // Play wrong sound
+  const wrongSound = document.getElementById('wrongSound');
+  wrongSound.currentTime = 0; // start from beginning
+  wrongSound.play();
+}
+
+}
+  
+  let clickedValue = element.innerText || element.alt;
+
+// Next page function
+
+function nextPage() {
+  document.getElementById(`page${currentPage}`).style.display = 'none';
+  currentPage++;
+  document.getElementById('correctModal').style.display = 'none';
+
+  if(currentPage > totalPages){
+    document.getElementById('message').innerText = "Congratulations! You completed the game!";
+    return;
+  }
+  document.getElementById(`page${currentPage}`).style.display = 'block';
+}
+
+function tryAgain() {
+  // Just hide the wrong modal and continue the same page
+  document.getElementById('wrongModal').style.display = 'none';
+}
+// Restart function
+function restartGame() {
+  location.reload();
+}
+// Confetti effect
+function launchConfetti() {
+  const confetti = document.getElementById('confettiCanvas');
+  const ctx = confetti.getContext('2d');
+  confetti.width = window.innerWidth;
+  confetti.height = window.innerHeight;
+
+  const particles = [];
+  const particleCount = 150;
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * confetti.width,
+      y: Math.random() * confetti.height - confetti.height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * particleCount,
+      color: `hsl(${Math.random()*360}, 100%, 50%)`,
+      tilt: Math.random() * 10 - 10,
+      tiltAngleIncremental: Math.random() * 0.07 + 0.05,
+      tiltAngle: 0
+    });
+  }
+
+  let angle = 0;
+  function draw() {
+    ctx.clearRect(0, 0, confetti.width, confetti.height);
+    particles.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.lineWidth = p.r / 2;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+      ctx.stroke();
+    });
+
+    update();
+}
+
+  function update() {
+    angle += 0.01;
+    particles.forEach((p, i) => {
+      p.tiltAngle += p.tiltAngleIncremental;
+      p.y += (Math.cos(angle + p.d) + 3 + p.r / 2) / 2;
+      p.x += Math.sin(angle);
+      p.tilt = Math.sin(p.tiltAngle) * 20;
+
+      // Reset particle if it goes out of screen
+      if (p.y > confetti.height) {
+        p.y = -10;
+        p.x = Math.random() * confetti.width;
+      }
+    });
+  }
+
+  const interval = setInterval(draw, 10);
+
+  // Stop confetti after 3 seconds
+  setTimeout(() => {
+    clearInterval(interval);
+    ctx.clearRect(0, 0, confetti.width, confetti.height);
+  }, 1500);
+}
+
+
+</script>
+
+</body>
+</html>
